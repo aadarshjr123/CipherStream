@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CipherStream Player</title>
+</head>
+
+<body>
+    <video id="video" controls width="800"></video>
+
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<script>
+  const video = document.getElementById('video');
+
+  async function loadVideo() {
+    // 🔥 Replace with your video_id
+    const videoId = "43321eaf-2c2c-4d3b-8c81-59406d1f7726";
+
+    const res = await fetch(`http://127.0.0.1:8000/play/${videoId}`);
+    const data = await res.json();
+
+    const videoSrc = data.url;
+
+    if (Hls.isSupported()) {
+      const hls = new Hls();
+      hls.loadSource(videoSrc);
+      hls.attachMedia(video);
+    } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+      video.src = videoSrc;
+    }
+  }
+
+  loadVideo();
+</script>
+</body>
+
+</html>

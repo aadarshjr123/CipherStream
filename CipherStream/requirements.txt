@@ -1,0 +1,9 @@
+fastapi==0.135.2
+uvicorn==0.42.0
+python-multipart==0.0.22
+python-jose==3.5.0
+passlib==1.7.4
+bcrypt==4.0.1
+requests==2.33.1
+pydantic==2.12.5
+faster-whisper==1.2.1

@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+venv/
+.env
+.env.*
+storage/
+runtime/
+cipherstream.db
+enc.key
+enc.keyinfo
+users.json
+watch_history.json
+subtitle_status.json
+videos.json
+.git/

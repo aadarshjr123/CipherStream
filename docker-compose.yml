@@ -1,0 +1,50 @@
+services:
+
+  backend:
+    build: ./CipherStream
+    container_name: cipher_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./CipherStream/storage:/data/storage
+      - ./CipherStream/runtime:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: always
+
+  frontend:
+    build:
+      context: ./cipher_ui
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    container_name: cipher_frontend
+    ports:
+      - "3000:3000"
+    restart: always
+
+  caddy:
+    image: caddy:2
+    container_name: cipher_proxy
+    profiles: ["proxy"]
+    env_file:
+      - .env
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    restart: always
+
+volumes:
+  caddy_data:
+  caddy_config:

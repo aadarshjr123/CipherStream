@@ -1,0 +1,12 @@
+[
+  {
+    "username": "admin",
+    "password": "$2b$12$replace-with-a-bcrypt-hash",
+    "role": "admin"
+  },
+  {
+    "username": "guest",
+    "password": "$2b$12$replace-with-a-bcrypt-hash",
+    "role": "viewer"
+  }
+]

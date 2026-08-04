@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CipherStream</title>
+
+    <style>
+        body {
+            margin: 0;
+            background-color: #141414;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 { padding: 20px; }
+
+        #authBox, #uploadBox { padding: 20px; }
+
+        input { padding: 8px; margin-right: 10px; }
+
+        button { padding: 8px 12px; cursor: pointer; }
+
+        #videoList {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1f1f1f;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        video {
+            width: 100%;
+            max-width: 900px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>🎬 CipherStream</h1>
+
+<div id="authBox">
+    <input id="username" placeholder="Username" />
+    <input id="password" type="password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+</div>
+
+<div id="uploadBox">
+    <input type="file" id="fileInput" multiple />
+    <input id="folderName" placeholder="Folder name" />
+    <button onclick="createFolder()">Create Folder</button>
+    <button onclick="uploadVideos()">Upload</button>
+</div>
+
+<div id="videoList"></div>
+
+<video id="video" controls></video>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+<script>
+
+let token = localStorage.getItem("token") || "";
+let currentPath = "";
+let hls;
+
+const videoList = document.getElementById("videoList");
+const video = document.getElementById("video");
+
+// LOGIN
+async function login() {
+    const res = await fetch(`/login?username=${username.value}&password=${password.value}`, { method: "POST" });
+    const data = await res.json();
+
+    token = data.access_token;
+    localStorage.setItem("token", token);
+
+    authBox.style.display = "none";
+    loadVideos();
+}
+
+// LOAD FILE SYSTEM
+async function loadVideos() {
+    const res = await fetch(`/list?path=${currentPath}`, {
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    const items = await res.json();
+
+    console.log("ITEMS:", items); // DEBUG
+
+    videoList.innerHTML = "";
+
+    // BACK
+    if (currentPath !== "") {
+        const back = document.createElement("div");
+        back.className = "card";
+        back.innerHTML = "⬅️ Back";
+        back.onclick = () => {
+            currentPath = currentPath.split("/").slice(0, -1).join("/");
+            loadVideos();
+        };
+        videoList.appendChild(back);
+    }
+
+    items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const icon = document.createElement("div");
+        icon.className = "icon";
+
+        const title = document.createElement("div");
+
+        if (item.type === "folder") {
+            icon.textContent = "📁";
+            title.textContent = item.name;
+
+            card.onclick = () => {
+                currentPath = currentPath
+                    ? currentPath + "/" + item.name
+                    : item.name;
+
+                loadVideos();
+            };
+
+        } else {
+            icon.textContent = "🎬";
+            title.textContent = item.name;
+
+            card.onclick = () => playVideo(item.id);
+        }
+
+        card.appendChild(icon);
+        card.appendChild(title);
+        videoList.appendChild(card);
+    });
+}
+
+// UPLOAD
+async function uploadVideos() {
+    const files = fileInput.files;
+
+    for (let file of files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("path", currentPath);
+
+        await fetch("/upload", {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + token },
+            body: formData
+        });
+    }
+
+    loadVideos();
+}
+
+// CREATE FOLDER
+async function createFolder() {
+    await fetch(`/create-folder?path=${currentPath}&name=${folderName.value}`, {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    loadVideos();
+}
+
+// PLAY VIDEO
+async function playVideo(id) {
+    let cleanPath = currentPath ? currentPath : "";
+
+    const res = await fetch(`/play?video_id=${id}&path=${cleanPath}`, {
+        headers: { "Authorization": "Bearer " + token }
+    });
+
+    const data = await res.json();
+
+    if (hls) hls.destroy();
+
+    hls = new Hls();
+    hls.loadSource(data.url);
+    hls.attachMedia(video);
+}
+
+// AUTO LOGIN
+if (token) {
+    authBox.style.display = "none";
+    loadVideos();
+}
+
+</script>
+
+</body>
+</html>

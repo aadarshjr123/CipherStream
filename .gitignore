@@ -1,0 +1,38 @@
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+CipherStream/venv/
+
+# Node/Vite
+cipher_ui/node_modules/
+cipher_ui/dist/
+cipher_ui/dist-ssr/
+
+# Local secrets and runtime state
+.env
+.env.*
+!.env.example
+CipherStream/enc.key
+CipherStream/enc.keyinfo
+CipherStream/users.json
+CipherStream/watch_history.json
+CipherStream/subtitle_status.json
+CipherStream/videos.json
+CipherStream/cipherstream.db
+CipherStream/runtime/
+.runtime/
+
+# Uploaded/generated media. Keep this out of public repos.
+CipherStream/storage/
+demo-media/*.mp4
+demo-media/*.mov
+demo-media/*.mkv
+demo-media/*.webm
