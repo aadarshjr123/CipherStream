@@ -93,18 +93,6 @@ screenshots/           portfolio screenshots
 docker-compose.yml     local full-stack runner
 ```
 
-## Publish Checklist
-
-- Do commit source code, docs, config examples, and screenshots.
-- Do not commit `.env`, `CipherStream/storage/`, `CipherStream/runtime/`, raw videos, generated HLS output, databases, or `node_modules/`.
-- Replace default secrets before deployment.
-- Use only media you own or have permission to upload.
-- Run `docker compose up --build` before publishing to verify both services.
-
-## Design Notes
-
-The codebase favors SOLID, KISS, YAGNI, and DRY, with SOLID taking priority over overzealous deduplication. Shared behavior lives in helpers where it reduces risk; UI pieces are split into focused components; custom CSS uses BEM-style names while Tailwind handles local utility styling.
-
 ## License
 
 See [CipherStream/LICENSE](CipherStream/LICENSE).
