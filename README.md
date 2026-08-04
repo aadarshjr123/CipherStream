@@ -4,7 +4,6 @@ A self-hosted private streaming app that turns uploaded videos into secure HLS s
 
 CipherStream is built as a portfolio-ready full-stack project: FastAPI handles uploads, HLS packaging, signed media URLs, subtitles, metadata, and watch progress; React provides a polished streaming UI with admin and read-only demo modes.
 
-> Tiny developer joke: it streams video, not excuses. FFmpeg already has enough logs for both.
 
 ## Screenshots
 
